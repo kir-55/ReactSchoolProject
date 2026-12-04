@@ -14,8 +14,7 @@ function App(){
   return(
     <div className="container">
       <CharacterForm addCharacter={(c: CharacterProps) => {setCharacters(prev => prev?.concat(c))}}/>
-
-      
+      <hr />
       {
         characters?.map(character => {
           return <CharacterCard name={character.name} race={character.race} type={character.type} isPublic={character.isPublic} level={character.level} description={character.description}/>

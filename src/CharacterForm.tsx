@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type {CharacterProps} from './CharacterCard';
 
 
+
 function CharacterForm(props: {addCharacter: Function}) {
     const [name, setName] = useState('');
     const [race, setRace] = useState('Human');
@@ -16,8 +17,40 @@ function CharacterForm(props: {addCharacter: Function}) {
     const [nameError, setNameError] = useState('');
     const [descriptionError, setDescriptionError] = useState('');
 
+    function validateName(name: string) {
+        if (name.length < 3) {
+            setNameError('Name must be at least 3 characters long');
+        }
+        else if (name.length > 20) {
+            setNameError('Name must be at most 20 characters long');
+        }
+        else {
+            setNameError('');
+        }
+    }
+
+    function validateLevel(level: number) {
+        if (level < 0) {
+            setLevelError('Level must be greater than or equal to 0');
+        } else {
+            setLevelError('');
+        }
+    }
+    
+    function validateDescription(description: string) {
+        if (description.length < 10) {
+            setDescriptionError('Description must be at least 10 characters long');
+        } 
+        else if (description.length > 200) {
+            setDescriptionError('Description must be at most 200 characters long');
+        }
+        else {
+            setDescriptionError('');
+        }
+    }
+
     return(
-    <form className="form-group" onSubmit={
+    <form className="form-group" style={{width: '50%'}} onSubmit={
     (e)=>{
         e.preventDefault();
         let character: CharacterProps = {
@@ -28,6 +61,11 @@ function CharacterForm(props: {addCharacter: Function}) {
             description: description,
             isPublic: isPublic
         };
+        // make sure validation is run at least once
+        validateName(name);
+        validateLevel(level);
+        validateDescription(description);
+
         if (nameError || levelError || descriptionError) {
             alert('Please fix the errors before submitting');
             return;
@@ -37,27 +75,20 @@ function CharacterForm(props: {addCharacter: Function}) {
         }
         
     }}>
+        <h1>Create a Character</h1>
         <div className="form-group">
-            <label>Name:</label>
-            <input type="text" onBlur={
+            <label className="form-label">Name:</label>
+            <input className="form-control" type="text" onBlur={
                 (e) => {
-                    if (e.target.value.length < 3) {
-                        setNameError('Name must be at least 3 characters long');
-                    }
-                    else if (e.target.value.length > 20) {
-                        setNameError('Name must be at most 20 characters long');
-                    }
-                    else {
-                        setNameError('');
-                    }
+                    validateName(e.target.value);
                     setName(e.target.value)
                 }
             } />
             {nameError && <p style={{color: 'red'}}>{nameError}</p>}
         </div>
         <div className="form-group">
-            <label>Race:</label>
-            <select onChange={(e) => setRace(e.target.value)}>
+            <label className="form-label">Race:</label>
+            <select className="form-control" onChange={(e) => setRace(e.target.value)}>
                 <option value="Human">Human</option>
                 <option value="Elf">Elf</option>
                 <option value="Dwarf">Dwarf</option>
@@ -66,8 +97,8 @@ function CharacterForm(props: {addCharacter: Function}) {
         </div>
 
         <div className="form-group">
-            <label>Class:</label>
-            <select onChange={(e) => setType(e.target.value)}>
+            <label className="form-label">Class:</label>
+            <select className="form-control" onChange={(e) => setType(e.target.value)}>
                 <option value="Mele">Mele</option>
                 <option value="Ranged">Ranged</option>
                 <option value="Magic">Magic</option>
@@ -75,15 +106,11 @@ function CharacterForm(props: {addCharacter: Function}) {
         </div>
 
         <div className="form-group">
-            <label>Level:</label>
-            <input type="number" onChange={
+            <label className="form-label">Level:</label>
+            <input className="form-control" type="number" onChange={
                 (e) => {
                     let value = parseInt(e.target.value);
-                    if (value < 0) {
-                        setLevelError('Level must be greater than or equal to 0');
-                    } else {
-                        setLevelError('');
-                    }
+                    validateLevel(value);
                     setLevel(value)
                 }
             } />
@@ -91,27 +118,19 @@ function CharacterForm(props: {addCharacter: Function}) {
         </div>
 
         <div className="form-group">
-            <label>Description:</label>
-            <textarea onChange={(e) => {
-                if (e.target.value.length < 10) {
-                    setDescriptionError('Description must be at least 10 characters long');
-                } 
-                else if (e.target.value.length > 200) {
-                    setDescriptionError('Description must be at most 200 characters long');
-                }
-                else {
-                    setDescriptionError('');
-                }
+            <label className="form-label">Description:</label>
+            <textarea className="form-control" onChange={(e) => {
+                validateDescription(e.target.value);
                 setDescription(e.target.value);
             }} />
             {descriptionError && <p style={{color: 'red'}}>{descriptionError}</p>}
         </div>
         <div className="form-group">
-            <label>Public:</label>
-            <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
+            <label className="form-label">Public:</label>
+            <input className="form-check-input" type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
         </div>
 
-        <input type="submit" value="Submit" />
+        <input className="btn btn-primary" type="submit" value="Submit" />
     </form>
     );
 }
