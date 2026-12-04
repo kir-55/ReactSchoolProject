@@ -1,7 +1,8 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.css'
+import { useState } from 'react';
 
-const guests = [
+const initialGuests = [
   {
     id: 1,
     name: "Anna Kowalska",
@@ -39,7 +40,7 @@ function GuestItem(props: {guest: Guest}){
   let initials = "AA"
 
   if (name_parts.length == 2)
-    initials = name_parts[0][0] + name_parts[1][0] 
+    initials = name_parts[0][0] + name_parts[1][0];
 
   return <>
   <article className="list-group-item px-0 py-3">
@@ -65,7 +66,7 @@ function GuestItem(props: {guest: Guest}){
 
       <div className="text-end">
         <span className="badge bg-primary">
-          Standard
+          {props.guest.ticketType}
         </span>
         <div className="mt-2">
           <button
@@ -83,7 +84,171 @@ function GuestItem(props: {guest: Guest}){
   </>
 }
 
+function GuestForm(props: {addGuest: Function}) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [ticketType, setTicketType] = useState("Standard");
+
+  const [nameError, setNameError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+
+  function validateName(name: string){
+    if (name && name.length > 3){ // && / jakis regex ale nie umiem /.test(name))
+      setNameError("")
+      return true;
+    }
+    else
+      setNameError("Podaj poprawne Imię i Nazwisko")
+    return false;
+  } 
+
+  function validateEmail(email: string){
+    if (email && email.length > 3 && email.includes("@")){
+      setEmailError("")
+      return true;
+    }
+    else
+      setEmailError("Podaj poprawny E-Mail")
+    return false;
+  } 
+
+  function validatePhone(phone: string){
+    if (phone && (phone.length == 9 || phone.length == 12)){ // / jakis regex ale nie umiem /.test(name))
+      setPhoneError("")
+      return true;
+    }
+    else
+      setPhoneError("Podaj poprawny numer telefonu")
+    return false;
+  } 
+
+
+  return <div className="col-lg-4">
+    <section className="card shadow-sm p-4">
+      <h2 className="h5 fw-bold mb-3">
+        Dodaj uczestnika
+      </h2>
+
+      <form onSubmit={
+        (e) =>{
+          e.preventDefault()
+          let guest: Guest = {
+            id: Date.now(),
+            name: name,
+            email: email,
+            phone: phone,
+            ticketType: ticketType
+          }
+
+          if (validateName(guest.name) && validateEmail(guest.email) && validatePhone(guest.phone))
+            props.addGuest(guest)
+        }
+      }>
+
+        <div className="mb-3">
+          <label className="form-label">
+            Imię i nazwisko
+          </label>
+          <input
+            type="text"
+            className={"form-control" + (nameError != "" ? " is-invalid" : "")}
+            placeholder="Jan Kowalski"
+            onBlur={(e)=>{
+              validateName(e.target.value)
+              setName(e.target.value)
+            }}
+          />
+          {
+          nameError != "" ?
+            <div className="invalid-feedback">
+              {nameError}
+            </div> : <></>
+          }
+        </div>
+        
+        <div className="mb-3">
+          <label className="form-label">
+            Adres e-mail
+          </label>
+          <input
+            type="email"
+            className={"form-control" + (emailError != "" ? " is-invalid" : "")} 
+            placeholder="jan.kowalksi@example.com"
+            onBlur={(e)=>{
+              validateEmail(e.target.value)
+              setEmail(e.target.value)
+            }}
+          />
+         {
+          emailError != "" ?
+            <div className="invalid-feedback">
+              {emailError}
+            </div> : <></>
+          }
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">
+            Numer telefonu
+          </label>
+          <input
+            type="text"
+            className={"form-control" + (phoneError != "" ? " is-invalid" : "")}
+            placeholder="123-456-789"
+            onBlur={(e)=>{
+              validatePhone(e.target.value)
+              setPhone(e.target.value)
+            }}
+          />
+          {
+            phoneError != "" ?
+            <div className="invalid-feedback">
+              {phoneError}
+            </div> : <></>
+          }
+        </div>
+
+        <div className="mb-3">
+          <label className="form-label">
+            Rodzaj biletu
+          </label>
+          <select 
+            className="form-select"
+            onBlur={(e)=>{
+              setTicketType(e.target.value)
+            }}>
+            <option>Standard</option>
+            <option>Student</option>
+            <option>VIP</option>
+            <option>Premium</option>
+            <option>Speaker</option>
+          </select>
+        </div>
+
+
+        <button
+          type="submit"
+          className="btn btn-primary w-100"
+        >
+          Dodaj uczestnika
+        </button>
+
+      </form>
+    </section>
+  </div>
+}
+
+
 function App() {
+ const [guests, setGuests] = useState(initialGuests);
+
+
+  function addGuest(guest: Guest){
+    setGuests([...guests, guest])
+  }
+
   return (
     <>
       {/* <!-- NAVBAR --> */}
@@ -93,7 +258,7 @@ function App() {
             Event Guest Manager
           </span>
           <span id="authorName" className="text-white-50">
-            NAZWISKO IMIĘ
+            KIRILL ZATOLOKIN
           </span>
         </div>
       </nav>
@@ -147,43 +312,8 @@ function App() {
         </div>
 
         <div className="row g-4">
-          {/* <!-- REGISTRATION FORM --> */}
-          <div className="col-lg-4">
-            <section className="card shadow-sm p-4">
-              <h2 className="h5 fw-bold mb-3">
-                Dodaj uczestnika
-              </h2>
-
-              <form>
-
-                <div className="mb-3">
-                  <label className="form-label">
-                    Imię i nazwisko
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control is-invalid"
-                    placeholder="Jan Kowalski"
-                  />
-                  <div className="invalid-feedback">
-                    Podaj poprawne imię i nazwisko.
-                  </div>
-                </div>
-
-
-                {/* TODO: Registration form */}
-
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100"
-                >
-                  Dodaj uczestnika
-                </button>
-
-              </form>
-            </section>
-          </div>
-
+          
+          <GuestForm addGuest={addGuest}/>
 
           {/* <!-- GUEST LIST --> */}
           <div className="col-lg-8">
@@ -235,7 +365,7 @@ function App() {
                   <div className="list-group list-group-flush">
                     {
                       guests.map((g) => {
-                        return <GuestItem guest={g} key={Date.now()}/>
+                        return <GuestItem guest={g} key={g.id}/>
                       })
                     }
                   </div> 
